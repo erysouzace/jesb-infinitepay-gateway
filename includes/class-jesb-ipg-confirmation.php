@@ -18,17 +18,17 @@ final class JESB_IPG_Confirmation {
     }
     public static function webhook( WP_REST_Request $request ) {
         if ( strlen( $request->get_body() ) > 16384 ) {
-            return new WP_Error( 'jesb_ipg_size', __( 'Conteúdo inválido.', 'jesb-infinitepay-gateway' ), array( 'status' => 413 ) );
+            return new WP_Error( 'jesb_ipg_size', __( 'Conteúdo inválido.', 'jesb-payment-gateway-for-infinitepay' ), array( 'status' => 413 ) );
         }
         $data = $request->get_json_params();
-        if ( ! is_array( $data ) ) { return new WP_Error( 'jesb_ipg_json', __( 'Conteúdo inválido.', 'jesb-infinitepay-gateway' ), array( 'status' => 400 ) ); }
+        if ( ! is_array( $data ) ) { return new WP_Error( 'jesb_ipg_json', __( 'Conteúdo inválido.', 'jesb-payment-gateway-for-infinitepay' ), array( 'status' => 400 ) ); }
         $nsu = isset( $data['order_nsu'] ) && is_string( $data['order_nsu'] ) ? $data['order_nsu'] : '';
         if ( ! preg_match( '/^jig-([1-9][0-9]{0,17})-[a-zA-Z0-9]{24}$/D', $nsu, $matches ) ) {
-            return new WP_Error( 'jesb_ipg_nsu', __( 'Referência inválida.', 'jesb-infinitepay-gateway' ), array( 'status' => 400 ) );
+            return new WP_Error( 'jesb_ipg_nsu', __( 'Referência inválida.', 'jesb-payment-gateway-for-infinitepay' ), array( 'status' => 400 ) );
         }
         $order = wc_get_order( (int) $matches[1] );
         if ( ! $order || 'jesb_infinitepay' !== $order->get_payment_method() || ! JESB_IPG_Attempts::find( $order, $nsu ) ) {
-            return new WP_Error( 'jesb_ipg_order', __( 'Pedido não localizado.', 'jesb-infinitepay-gateway' ), array( 'status' => 404 ) );
+            return new WP_Error( 'jesb_ipg_order', __( 'Pedido não localizado.', 'jesb-payment-gateway-for-infinitepay' ), array( 'status' => 404 ) );
         }
         $result = self::verify( $order, array(
             'order_nsu' => $nsu,
@@ -44,7 +44,7 @@ final class JESB_IPG_Confirmation {
                 if ( $scheduled ) { return rest_ensure_response( array( 'ok' => true, 'paid' => false, 'queued' => true ) ); }
             }
             JESB_IPG_API::log( 'Webhook não confirmou pagamento.', array( 'order_id' => $order->get_id(), 'reason' => $result->get_error_code() ), 'warning' );
-            return new WP_Error( 'jesb_ipg_not_confirmed', __( 'Transação não confirmada.', 'jesb-infinitepay-gateway' ), array( 'status' => 400 ) );
+            return new WP_Error( 'jesb_ipg_not_confirmed', __( 'Transação não confirmada.', 'jesb-payment-gateway-for-infinitepay' ), array( 'status' => 400 ) );
         }
         return rest_ensure_response( array( 'ok' => true, 'paid' => (bool) $result ) );
     }

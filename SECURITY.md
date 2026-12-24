@@ -1,4 +1,4 @@
-# Política de segurança — JESB InfinitePay Gateway
+# Política de segurança — JESB Payment Gateway for InfinitePay
 
 ## Comunicação responsável
 

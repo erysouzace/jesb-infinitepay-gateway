@@ -23,8 +23,8 @@ final class JESB_IPG_Blocks extends \Automattic\WooCommerce\Blocks\Payments\Inte
     }
     public function get_payment_method_data() {
         return array(
-            'title' => $this->get_setting( 'title', __( 'Pix ou cartão — InfinitePay', 'jesb-infinitepay-gateway' ) ),
-            'description' => $this->get_setting( 'description', __( 'Pague com segurança na página da InfinitePay.', 'jesb-infinitepay-gateway' ) ),
+            'title' => $this->get_setting( 'title', __( 'Pix ou cartão — InfinitePay', 'jesb-payment-gateway-for-infinitepay' ) ),
+            'description' => $this->get_setting( 'description', __( 'Pague com segurança na página da InfinitePay.', 'jesb-payment-gateway-for-infinitepay' ) ),
             'supports' => array( 'products' ),
         );
     }

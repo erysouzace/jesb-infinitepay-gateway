@@ -1,11 +1,11 @@
 <div align="center">
 
-# JESB InfinitePay Gateway
+# JESB Payment Gateway for InfinitePay
 
 **Gateway gratuito e independente para WooCommerce com Pix e cartão via checkout hospedado InfinitePay.**
 
 [![CI](https://github.com/erysouzace/jesb-infinitepay-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/erysouzace/jesb-infinitepay-gateway/actions/workflows/ci.yml)
-![Release](https://img.shields.io/badge/release-v1.1.4--candidate-orange)
+![Release](https://img.shields.io/badge/release-v1.1.5--candidate-orange)
 ![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
 ![WooCommerce](https://img.shields.io/badge/WooCommerce-HPOS%20%2B%20Blocks-96588a)
 
@@ -13,7 +13,9 @@
 
 </div>
 
-> **Aviso:** a v1.1.4 é uma candidata de homologação. Os testes de pagamento e locks realizados no ambiente de testes não garantem compatibilidade com todas as versões do WooCommerce ou ausência de falhas. Avalie o ambiente da loja antes de utilizar em produção.
+> **Aviso:** WordPress.org re-review candidate: the plugin folder and main file have changed. Do not install alongside the old plugin; first back up and verify upgrade handling on staging.
+
+> **Aviso anterior:** a v1.1.5 é uma candidata de homologação. Os testes de pagamento e locks realizados no ambiente de testes não garantem compatibilidade com todas as versões do WooCommerce ou ausência de falhas. Avalie o ambiente da loja antes de utilizar em produção.
 
 ## Recursos
 
@@ -33,7 +35,7 @@
 1. Faça **backup** e teste primeiro em um ambiente de homologação, utilizando HTTPS.
 2. Verifique que seu servidor usa **PHP 8.2 ou mais recente**, então utilize WooCommerce com moeda **BRL** e conta InfinitePay com Checkout Integrado.
 3. Instale o **ZIP do plugin** em **Plugins → Adicionar novo → Enviar plugin**. Não use o ZIP completo do repositório como plugin.
-4. Acesse **WooCommerce → Configurações → Pagamentos → JESB InfinitePay Gateway** e informe sua InfiniteTag.
+4. Acesse **WooCommerce → Configurações → Pagamentos → JESB Payment Gateway for InfinitePay** e informe sua InfiniteTag.
 5. Configure a API Key opcional **somente no servidor** para habilitar validade e uso único:
 
 ```php

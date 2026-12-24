@@ -4,10 +4,10 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 final class JESB_IPG_Admin {
     public static function init() { add_action( 'admin_menu', array( __CLASS__, 'menu' ), 30 ); }
     public static function menu() {
-        add_submenu_page( 'woocommerce', __( 'JESB InfinitePay — Financeiro', 'jesb-infinitepay-gateway' ), __( 'JESB InfinitePay', 'jesb-infinitepay-gateway' ), 'manage_woocommerce', 'jesb-infinitepay-financeiro', array( __CLASS__, 'render' ) );
+        add_submenu_page( 'woocommerce', __( 'JESB InfinitePay — Financeiro', 'jesb-payment-gateway-for-infinitepay' ), __( 'JESB InfinitePay', 'jesb-payment-gateway-for-infinitepay' ), 'manage_woocommerce', 'jesb-infinitepay-financeiro', array( __CLASS__, 'render' ) );
     }
     public static function render() {
-        if ( ! current_user_can( 'manage_woocommerce' ) ) { wp_die( esc_html__( 'Acesso negado.', 'jesb-infinitepay-gateway' ) ); }
+        if ( ! current_user_can( 'manage_woocommerce' ) ) { wp_die( esc_html__( 'Acesso negado.', 'jesb-payment-gateway-for-infinitepay' ) ); }
         if ( ! function_exists( 'wc_get_orders' ) ) { return; }
         // A period filter is read-only, but the admin form includes a nonce to
         // prevent unauthenticated or unintended query processing.
@@ -43,28 +43,28 @@ final class JESB_IPG_Admin {
             if ( $page === $max_pages ) { $truncated = true; }
         }
         $settings_url = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=jesb_infinitepay' );
-        echo '<div class="wrap"><h1>' . esc_html__( 'JESB InfinitePay — Financeiro', 'jesb-infinitepay-gateway' ) . '</h1>';
-        echo '<p>' . esc_html__( 'Relatório de pedidos WooCommerce, não representa liquidações, taxas reais ou saldo bancário.', 'jesb-infinitepay-gateway' ) . '</p>';
-        echo '<form method="get"><input type="hidden" name="page" value="jesb-infinitepay-financeiro"><input type="hidden" name="jesb_period_nonce" value="' . esc_attr( wp_create_nonce( 'jesb_ipg_period_filter' ) ) . '"><label for="jesb_period">' . esc_html__( 'Período', 'jesb-infinitepay-gateway' ) . '</label> <select id="jesb_period" name="jesb_period">';
+        echo '<div class="wrap"><h1>' . esc_html__( 'JESB InfinitePay — Financeiro', 'jesb-payment-gateway-for-infinitepay' ) . '</h1>';
+        echo '<p>' . esc_html__( 'Relatório de pedidos WooCommerce, não representa liquidações, taxas reais ou saldo bancário.', 'jesb-payment-gateway-for-infinitepay' ) . '</p>';
+        echo '<form method="get"><input type="hidden" name="page" value="jesb-infinitepay-financeiro"><input type="hidden" name="jesb_period_nonce" value="' . esc_attr( wp_create_nonce( 'jesb_ipg_period_filter' ) ) . '"><label for="jesb_period">' . esc_html__( 'Período', 'jesb-payment-gateway-for-infinitepay' ) . '</label> <select id="jesb_period" name="jesb_period">';
         foreach ( array( 7, 30, 90 ) as $period ) {
             // translators: %d is the number of days in the financial report period.
-            echo '<option value="' . esc_attr( (string) $period ) . '" ' . selected( $days, $period, false ) . '>' . esc_html( sprintf( __( 'Últimos %d dias', 'jesb-infinitepay-gateway' ), $period ) ) . '</option>';
+            echo '<option value="' . esc_attr( (string) $period ) . '" ' . selected( $days, $period, false ) . '>' . esc_html( sprintf( __( 'Últimos %d dias', 'jesb-payment-gateway-for-infinitepay' ), $period ) ) . '</option>';
         }
-        echo '</select> <button class="button">' . esc_html__( 'Filtrar', 'jesb-infinitepay-gateway' ) . '</button></form>';
-        if ( $truncated ) { echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Relatório parcial: limite de 2.000 pedidos da loja neste período. Reduza o intervalo para consultar uma amostra completa.', 'jesb-infinitepay-gateway' ) . '</p></div>'; }
+        echo '</select> <button class="button">' . esc_html__( 'Filtrar', 'jesb-payment-gateway-for-infinitepay' ) . '</button></form>';
+        if ( $truncated ) { echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Relatório parcial: limite de 2.000 pedidos da loja neste período. Reduza o intervalo para consultar uma amostra completa.', 'jesb-payment-gateway-for-infinitepay' ) . '</p></div>'; }
         echo '<div style="display:flex;flex-wrap:wrap;gap:12px;margin:18px 0">';
         $cards = array(
-            __( 'Pagamentos aprovados', 'jesb-infinitepay-gateway' ) => (string) $paid,
-            __( 'Pendentes', 'jesb-infinitepay-gateway' ) => (string) $pending,
-            __( 'Bruto aprovado', 'jesb-infinitepay-gateway' ) => wp_strip_all_tags( wc_price( $gross ) ),
-            __( 'Verificação necessária', 'jesb-infinitepay-gateway' ) => (string) $needs_review,
+            __( 'Pagamentos aprovados', 'jesb-payment-gateway-for-infinitepay' ) => (string) $paid,
+            __( 'Pendentes', 'jesb-payment-gateway-for-infinitepay' ) => (string) $pending,
+            __( 'Bruto aprovado', 'jesb-payment-gateway-for-infinitepay' ) => wp_strip_all_tags( wc_price( $gross ) ),
+            __( 'Verificação necessária', 'jesb-payment-gateway-for-infinitepay' ) => (string) $needs_review,
         );
         foreach ( $cards as $heading => $value ) {
             echo '<div style="min-width:190px;flex:1;max-width:320px;background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:18px">';
             echo '<div style="color:#50575e">' . esc_html( $heading ) . '</div><div style="font-size:23px;font-weight:700;margin-top:8px">' . esc_html( $value ) . '</div></div>';
         }
-        echo '</div><h2>' . esc_html__( 'Transações recentes', 'jesb-infinitepay-gateway' ) . '</h2><table class="widefat striped"><thead><tr>';
-        foreach ( array( __( 'Pedido', 'jesb-infinitepay-gateway' ), __( 'Data', 'jesb-infinitepay-gateway' ), __( 'Cliente', 'jesb-infinitepay-gateway' ), __( 'Valor', 'jesb-infinitepay-gateway' ), __( 'Status', 'jesb-infinitepay-gateway' ), __( 'Pagamento', 'jesb-infinitepay-gateway' ), __( 'Atenção', 'jesb-infinitepay-gateway' ) ) as $heading ) { echo '<th scope="col">' . esc_html( $heading ) . '</th>'; }
+        echo '</div><h2>' . esc_html__( 'Transações recentes', 'jesb-payment-gateway-for-infinitepay' ) . '</h2><table class="widefat striped"><thead><tr>';
+        foreach ( array( __( 'Pedido', 'jesb-payment-gateway-for-infinitepay' ), __( 'Data', 'jesb-payment-gateway-for-infinitepay' ), __( 'Cliente', 'jesb-payment-gateway-for-infinitepay' ), __( 'Valor', 'jesb-payment-gateway-for-infinitepay' ), __( 'Status', 'jesb-payment-gateway-for-infinitepay' ), __( 'Pagamento', 'jesb-payment-gateway-for-infinitepay' ), __( 'Atenção', 'jesb-payment-gateway-for-infinitepay' ) ) as $heading ) { echo '<th scope="col">' . esc_html( $heading ) . '</th>'; }
         echo '</tr></thead><tbody>';
         foreach ( $records as $order ) {
             $date = $order->get_date_created();
@@ -74,11 +74,11 @@ final class JESB_IPG_Admin {
             echo '<td>' . esc_html( $order->get_formatted_billing_full_name() ) . '</td>';
             echo '<td>' . wp_kses_post( wc_price( $order->get_total(), array( 'currency' => $order->get_currency() ) ) ) . '</td>';
             echo '<td>' . esc_html( wc_get_order_status_name( $order->get_status() ) ) . '</td>';
-            echo '<td>' . esc_html( $method ? $method : __( 'Não identificado', 'jesb-infinitepay-gateway' ) ) . '</td>';
-            echo '<td>' . ( 'yes' === $order->get_meta( '_jesb_ipg_attention_required', true ) ? esc_html__( 'Conciliar manualmente', 'jesb-infinitepay-gateway' ) : '—' ) . '</td></tr>';
+            echo '<td>' . esc_html( $method ? $method : __( 'Não identificado', 'jesb-payment-gateway-for-infinitepay' ) ) . '</td>';
+            echo '<td>' . ( 'yes' === $order->get_meta( '_jesb_ipg_attention_required', true ) ? esc_html__( 'Conciliar manualmente', 'jesb-payment-gateway-for-infinitepay' ) : '—' ) . '</td></tr>';
         }
-        if ( ! $records ) { echo '<tr><td colspan="7">' . esc_html__( 'Nenhum pedido da integração neste período.', 'jesb-infinitepay-gateway' ) . '</td></tr>'; }
-        echo '</tbody></table><p><a class="button button-primary" href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Configurações do gateway', 'jesb-infinitepay-gateway' ) . '</a></p>';
-        echo '<p>' . esc_html__( 'Acesso restrito a manage_woocommerce. Pagamentos pendentes não são considerados faturamento recebido. Taxas reais e liquidação não são fornecidas pela API de checkout.', 'jesb-infinitepay-gateway' ) . '</p></div>';
+        if ( ! $records ) { echo '<tr><td colspan="7">' . esc_html__( 'Nenhum pedido da integração neste período.', 'jesb-payment-gateway-for-infinitepay' ) . '</td></tr>'; }
+        echo '</tbody></table><p><a class="button button-primary" href="' . esc_url( $settings_url ) . '">' . esc_html__( 'Configurações do gateway', 'jesb-payment-gateway-for-infinitepay' ) . '</a></p>';
+        echo '<p>' . esc_html__( 'Acesso restrito a manage_woocommerce. Pagamentos pendentes não são considerados faturamento recebido. Taxas reais e liquidação não são fornecidas pela API de checkout.', 'jesb-payment-gateway-for-infinitepay' ) . '</p></div>';
     }
 }

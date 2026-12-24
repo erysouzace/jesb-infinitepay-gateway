@@ -13,13 +13,13 @@ final class JESB_IPG_API {
     public static function configuration_issues() {
         $issues = array();
         if ( '' === self::handle() ) {
-            $issues[] = __( 'Preencha e salve a InfiniteTag nas configurações do método.', 'jesb-infinitepay-gateway' );
+            $issues[] = __( 'Preencha e salve a InfiniteTag nas configurações do método.', 'jesb-payment-gateway-for-infinitepay' );
         }
         if ( 'BRL' !== get_woocommerce_currency() ) {
-            $issues[] = __( 'A moeda da loja deve ser Real brasileiro (BRL).', 'jesb-infinitepay-gateway' );
+            $issues[] = __( 'A moeda da loja deve ser Real brasileiro (BRL).', 'jesb-payment-gateway-for-infinitepay' );
         }
         if ( ! self::transport_ready() ) {
-            $issues[] = __( 'O endereço do checkout e o endpoint de webhook devem utilizar HTTPS.', 'jesb-infinitepay-gateway' );
+            $issues[] = __( 'O endereço do checkout e o endpoint de webhook devem utilizar HTTPS.', 'jesb-payment-gateway-for-infinitepay' );
         }
         return $issues;
     }
@@ -37,7 +37,7 @@ final class JESB_IPG_API {
                 $safe[ $key ] = substr( sanitize_text_field( (string) $context[ $key ] ), 0, 80 );
             }
         }
-        wc_get_logger()->log( $level, $message . ' ' . wp_json_encode( $safe ), array( 'source' => 'jesb-infinitepay-gateway' ) );
+        wc_get_logger()->log( $level, $message . ' ' . wp_json_encode( $safe ), array( 'source' => 'jesb-payment-gateway-for-infinitepay' ) );
     }
     public static function request( $path, $payload ) {
         $settings = self::settings();
@@ -53,17 +53,17 @@ final class JESB_IPG_API {
         ) );
         if ( is_wp_error( $response ) ) {
             self::log( 'Falha de comunicação com o processador.', array( 'reason' => 'transport' ), 'error' );
-            return new WP_Error( 'jesb_ipg_network', __( 'Não foi possível contactar a InfinitePay. Tente novamente.', 'jesb-infinitepay-gateway' ) );
+            return new WP_Error( 'jesb_ipg_network', __( 'Não foi possível contactar a InfinitePay. Tente novamente.', 'jesb-payment-gateway-for-infinitepay' ) );
         }
         $code = wp_remote_retrieve_response_code( $response );
         if ( $code < 200 || $code >= 300 ) {
             self::log( 'API retornou resposta não bem-sucedida.', array( 'http_code' => $code ), 'error' );
-            return new WP_Error( 'jesb_ipg_http', __( 'A InfinitePay não conseguiu processar a solicitação. Tente novamente.', 'jesb-infinitepay-gateway' ) );
+            return new WP_Error( 'jesb_ipg_http', __( 'A InfinitePay não conseguiu processar a solicitação. Tente novamente.', 'jesb-payment-gateway-for-infinitepay' ) );
         }
         $body = wp_remote_retrieve_body( $response );
-        if ( strlen( $body ) > 65536 ) { return new WP_Error( 'jesb_ipg_oversize', __( 'Resposta de pagamento inválida.', 'jesb-infinitepay-gateway' ) ); }
+        if ( strlen( $body ) > 65536 ) { return new WP_Error( 'jesb_ipg_oversize', __( 'Resposta de pagamento inválida.', 'jesb-payment-gateway-for-infinitepay' ) ); }
         $data = json_decode( $body, true );
-        if ( ! is_array( $data ) ) { return new WP_Error( 'jesb_ipg_json', __( 'Resposta de pagamento inválida.', 'jesb-infinitepay-gateway' ) ); }
+        if ( ! is_array( $data ) ) { return new WP_Error( 'jesb_ipg_json', __( 'Resposta de pagamento inválida.', 'jesb-payment-gateway-for-infinitepay' ) ); }
         return $data;
     }
     public static function cents( $amount ) {

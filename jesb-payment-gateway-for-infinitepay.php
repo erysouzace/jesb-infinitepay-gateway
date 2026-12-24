@@ -1,21 +1,21 @@
 <?php
 /**
- * Plugin Name: JESB InfinitePay Gateway
+ * Plugin Name: JESB Payment Gateway for InfinitePay
  * Plugin URI: https://jesbdigital.com.br/
  * Description: Checkout hospedado InfinitePay para WooCommerce, confirmação validada e suporte a blocos/HPOS.
- * Version: 1.1.4
+ * Version: 1.1.5
  * Requires Plugins: woocommerce
  * Requires PHP: 8.2
  * Requires at least: 6.4
  * Author: JESB DIGITAL
- * Text Domain: jesb-infinitepay-gateway
+ * Text Domain: jesb-payment-gateway-for-infinitepay
  * Domain Path: /languages
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'JESB_IPG_VERSION', '1.1.4' );
+define( 'JESB_IPG_VERSION', '1.1.5' );
 define( 'JESB_IPG_PATH', plugin_dir_path( __FILE__ ) );
 define( 'JESB_IPG_URL', plugin_dir_url( __FILE__ ) );
 
@@ -66,12 +66,12 @@ add_action( 'admin_notices', static function () {
     if ( 'yes' !== ( $settings['enabled'] ?? 'no' ) ) { return; }
     $problems = JESB_IPG_API::configuration_issues();
     if ( ! $problems ) { return; }
-    echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'JESB InfinitePay Gateway: indisponível no checkout.', 'jesb-infinitepay-gateway' ) . '</strong> ' . esc_html( implode( ' ', $problems ) ) . '</p></div>';
+    echo '<div class="notice notice-error"><p><strong>' . esc_html__( 'JESB Payment Gateway for InfinitePay: indisponível no checkout.', 'jesb-payment-gateway-for-infinitepay' ) . '</strong> ' . esc_html( implode( ' ', $problems ) ) . '</p></div>';
 } );
 
 add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), static function ( $links ) {
     if ( class_exists( 'WooCommerce' ) ) {
-        array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=jesb_infinitepay' ) ) . '">' . esc_html__( 'Configurações', 'jesb-infinitepay-gateway' ) . '</a>' );
+        array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=wc-settings&tab=checkout&section=jesb_infinitepay' ) ) . '">' . esc_html__( 'Configurações', 'jesb-payment-gateway-for-infinitepay' ) . '</a>' );
     }
     return $links;
 } );

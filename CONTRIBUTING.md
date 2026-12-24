@@ -1,4 +1,4 @@
-# Contribuindo para o JESB InfinitePay Gateway
+# Contribuindo para o JESB Payment Gateway for InfinitePay
 
 Obrigado por colaborar! Use Issues para bugs não sensíveis e pull requests pequenos. Reporte vulnerabilidades apenas pelo canal privado descrito em [SECURITY.md](SECURITY.md).
 

@@ -19,4 +19,4 @@ jobs:
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-          SLUG: jesb-infinitepay-gateway
+          SLUG: jesb-payment-gateway-for-infinitepay

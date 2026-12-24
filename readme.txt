@@ -1,11 +1,11 @@
-=== JESB InfinitePay Gateway ===
+=== JESB Payment Gateway for InfinitePay ===
 Contributors: jesbdigital
 Tags: woocommerce, pix, payment-gateway, checkout, infinitepay
 Requires at least: 6.4
 Requires PHP: 8.2
 Tested up to: 7.1
 Requires Plugins: woocommerce
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,7 +13,7 @@ Hosted InfinitePay checkout for WooCommerce, with Pix/card payments, verified co
 
 == Description ==
 
-JESB InfinitePay Gateway is an **independent, unofficial** payment integration between WooCommerce and InfinitePay. It redirects buyers to an InfinitePay-hosted checkout for Pix and card payments. On webhook or supported return, the plugin verifies payment with InfinitePay's `payment_check` endpoint before marking a WooCommerce order paid.
+JESB Payment Gateway for InfinitePay is an **independent, unofficial** payment integration between WooCommerce and InfinitePay. It redirects buyers to an InfinitePay-hosted checkout for Pix and card payments. On webhook or supported return, the plugin verifies payment with InfinitePay's `payment_check` endpoint before marking a WooCommerce order paid.
 
 * Classic Checkout and WooCommerce Checkout Blocks integration.
 * High-Performance Order Storage (HPOS) compatibility declaration.
@@ -33,7 +33,7 @@ The project is distributed under GPLv2 or later. InfinitePay and WooCommerce are
 1. Install and activate WooCommerce.
 2. Enable Integrated Checkout in your InfinitePay account.
 3. Install and activate this plugin.
-4. Go to WooCommerce > Settings > Payments > JESB InfinitePay Gateway.
+4. Go to WooCommerce > Settings > Payments > JESB Payment Gateway for InfinitePay.
 5. Enter your InfiniteTag and enable the gateway. Ensure BRL and HTTPS are configured.
 6. Recommended: define `JESB_INFINITEPAY_API_KEY` securely server-side in wp-config.php/environment.
 7. Perform controlled real-payment verification of webhooks, returns and order statuses before production use.
@@ -59,6 +59,13 @@ No. The return page can verify only when the required transaction identifiers ar
 No. It is independently maintained by JESB DIGITAL.
 
 == Changelog ==
+
+= 1.1.5 =
+* Updated the plugin display name and directory slug to clarify its independent relationship with InfinitePay.
+* Aligned the plugin filename, text domain, readme header and packaging with the proposed slug.
+* Removed bundled en_US translations in favor of WordPress.org translation distribution.
+* Preserved WooCommerce payment method IDs, saved settings, and payment verification behavior.
+
 
 = 1.1.4 =
 * Updated WordPress.org contributor to jesbdigital and reviewed external-service legal links.
@@ -99,6 +106,10 @@ No. It is independently maintained by JESB DIGITAL.
 * Initial hosted gateway, webhook and payment_check integration.
 
 == Upgrade Notice ==
+
+= 1.1.5 =
+Review the plugin folder change before upgrading an existing installation; the payment gateway configuration identifiers remain unchanged.
+
 
 = 1.1.4 =
 Documentation and metadata release. Payment behavior remains unchanged from 1.1.3.

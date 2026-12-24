@@ -1,3 +1,11 @@
+## 1.1.5 — WordPress.org naming and translations re-review
+
+- Renamed the public display name to JESB Payment Gateway for InfinitePay.
+- Changed the proposed WordPress.org slug, package directory, main file and translation domain.
+- Removed bundled English translation files; WordPress.org can distribute community translations.
+- Kept internal WooCommerce gateway ID and REST endpoints stable to avoid breaking existing payment data.
+- No changes to checkout/payment confirmation logic.
+
 ## 1.1.4 — WordPress.org submission metadata
 
 - Set WordPress.org contributor to `jesbdigital` and provide official InfinitePay terms/privacy links.

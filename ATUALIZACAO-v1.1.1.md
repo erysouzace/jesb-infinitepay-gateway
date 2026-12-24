@@ -11,7 +11,7 @@
 
 1. WordPress → Plugins → Adicionar novo → Enviar plugin.
 2. Envie `JESB-InfinitePay-Gateway-v1.1.1-wordpress.zip` e confirme **Substituir versão atual**.
-3. WooCommerce → Configurações → Pagamentos → JESB InfinitePay Gateway: confira InfiniteTag, BRL, HTTPS e as URLs.
+3. WooCommerce → Configurações → Pagamentos → JESB Payment Gateway for InfinitePay: confira InfiniteTag, BRL, HTTPS e as URLs.
 4. WooCommerce → JESB InfinitePay: teste períodos de 7, 30 e 90 dias.
 5. WooCommerce → Status → Ações agendadas: consulte ações no grupo `jesb-infinitepay` quando houver falhas transitórias de confirmação.
 6. Faça compras reais de baixo valor em ambiente controlado: Pix e cartão, retorno sem webhook, webhook sem retorno, callbacks repetidos, pedido físico e digital, concorrência e erro de API.

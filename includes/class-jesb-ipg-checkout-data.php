@@ -20,19 +20,19 @@ final class JESB_IPG_Checkout_Data {
             }
             if ( $remainder > 0 ) {
                 // translators: %s is the product title whose line total needed rounding.
-                $entries[] = array( 'description' => sprintf( __( 'Ajuste de arredondamento: %s', 'jesb-infinitepay-gateway' ), $title ), 'quantity' => 1, 'price' => $remainder );
+                $entries[] = array( 'description' => sprintf( __( 'Ajuste de arredondamento: %s', 'jesb-payment-gateway-for-infinitepay' ), $title ), 'quantity' => 1, 'price' => $remainder );
             }
         }
         foreach ( $order->get_items( 'shipping' ) as $shipping ) {
             $value = JESB_IPG_API::cents( (float) $shipping->get_total() + (float) $shipping->get_total_tax() );
             if ( $value > 0 ) {
-                $entries[] = array( 'description' => self::title( __( 'Frete', 'jesb-infinitepay-gateway' ) . ': ' . $shipping->get_name() ), 'quantity' => 1, 'price' => $value );
+                $entries[] = array( 'description' => self::title( __( 'Frete', 'jesb-payment-gateway-for-infinitepay' ) . ': ' . $shipping->get_name() ), 'quantity' => 1, 'price' => $value );
             }
         }
         foreach ( $order->get_items( 'fee' ) as $fee ) {
             $value = JESB_IPG_API::cents( (float) $fee->get_total() + (float) $fee->get_total_tax() );
             if ( $value > 0 ) {
-                $entries[] = array( 'description' => self::title( __( 'Taxa adicional', 'jesb-infinitepay-gateway' ) . ': ' . $fee->get_name() ), 'quantity' => 1, 'price' => $value );
+                $entries[] = array( 'description' => self::title( __( 'Taxa adicional', 'jesb-payment-gateway-for-infinitepay' ) . ': ' . $fee->get_name() ), 'quantity' => 1, 'price' => $value );
             }
         }
         $sum = 0;
@@ -58,7 +58,7 @@ final class JESB_IPG_Checkout_Data {
             }
             if ( $remaining > 0 ) { return self::fallback( $order, $target ); }
         } elseif ( $difference > 0 ) {
-            $entries[] = array( 'description' => __( 'Ajuste do total do pedido', 'jesb-infinitepay-gateway' ), 'quantity' => 1, 'price' => $difference );
+            $entries[] = array( 'description' => __( 'Ajuste do total do pedido', 'jesb-payment-gateway-for-infinitepay' ), 'quantity' => 1, 'price' => $difference );
         }
         if ( ! $entries ) { return self::fallback( $order, $target ); }
         $verified_sum = 0;
@@ -73,7 +73,7 @@ final class JESB_IPG_Checkout_Data {
     private static function fallback( WC_Order $order, $total ) {
         return array( array(
             // translators: 1: WooCommerce order number. 2: Store name.
-            'description' => sprintf( __( 'Pedido #%1$s — %2$s', 'jesb-infinitepay-gateway' ), $order->get_order_number(), get_bloginfo( 'name' ) ),
+            'description' => sprintf( __( 'Pedido #%1$s — %2$s', 'jesb-payment-gateway-for-infinitepay' ), $order->get_order_number(), get_bloginfo( 'name' ) ),
             'quantity' => 1, 'price' => $total,
         ) );
     }

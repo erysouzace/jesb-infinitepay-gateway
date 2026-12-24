@@ -1,4 +1,6 @@
-# Publicação do JESB InfinitePay Gateway no WordPress.org
+> **PENDÊNCIA WORDPRESS.ORG:** solicitação de alteração de nome e slug. Proposto: `jesb-payment-gateway-for-infinitepay`. O novo slug depende de reserva/confirmação da equipe; ainda não utilize o SVN até a aprovação. A v1.1.4 é histórica.
+
+# Publicação do JESB Payment Gateway for InfinitePay no WordPress.org
 
 > Guia de manutenção do repositório existente `erysouzace/jesb-infinitepay-gateway`. Não inicialize outro repositório Git, não recrie `main` e não regrave tags já publicadas.
 
@@ -10,7 +12,7 @@
 - Executar **Plugin Check** no plugin efetivamente empacotado; investigar erros e avisos. Os quatro avisos de consultas SQL diretas relativas a `GET_LOCK` e `RELEASE_LOCK` são conhecidos, mas sua justificativa não garante aceitação pela equipe de revisão.
 - Validar o `readme.txt` no validador oficial: https://wordpress.org/plugins/developers/readme-validator/ . Confirmar que o valor `Tested up to` corresponde a versão realmente testada e que `Contributors` usa conta existente no WordPress.org.
 - Revisar LICENSE (GPLv2 ou posterior), `readme.txt`, código-fonte, dependências, marca e declaração de serviço externo. Incluir termos e privacidade da InfinitePay, sem afirmar afiliação oficial.
-- Gerar o ZIP **instalável** com a pasta raiz `jesb-infinitepay-gateway/`, sem `tests/`, `.github/`, `.git/`, segredos ou dados de clientes. Verificar o ZIP final, não somente a cópia no Git.
+- Gerar o ZIP **instalável** com a pasta raiz `jesb-payment-gateway-for-infinitepay/`, sem `tests/`, `.github/`, `.git/`, segredos ou dados de clientes. Verificar o ZIP final, não somente a cópia no Git.
 - Fazer backup dos arquivos e banco do WordPress antes de instalar qualquer atualização.
 
 ## 2. Fluxo do repositório GitHub
@@ -56,7 +58,7 @@ O projeto contém `.github/workflows/deploy-wordpress-org.yml`, acionado **manua
 
 Antes do primeiro uso:
 
-1. Confirme que o slug aprovado é `jesb-infinitepay-gateway`. Se for diferente, atualize e teste o valor `SLUG` no workflow.
+1. Confirme que o slug aprovado é `jesb-payment-gateway-for-infinitepay`. Confirme que o slug aprovado coincide com o valor `SLUG` do workflow; ajuste-o somente se o revisor determinar outro slug.
 2. Configure `Settings > Environments > wordpress-org` no GitHub, com as proteções/revisores apropriados.
 3. Configure `SVN_USERNAME` e `SVN_PASSWORD` como **secrets** acessíveis ao workflow, nunca nos arquivos versionados.
 4. Revise a versão das ações do workflow, o conteúdo do pacote gerado e os assets da página do plugin.
