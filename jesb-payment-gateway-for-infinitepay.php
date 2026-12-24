@@ -3,19 +3,18 @@
  * Plugin Name: JESB Payment Gateway for InfinitePay
  * Plugin URI: https://jesbdigital.com.br/
  * Description: Checkout hospedado InfinitePay para WooCommerce, confirmação validada e suporte a blocos/HPOS.
- * Version: 1.1.5
+ * Version: 1.1.6
  * Requires Plugins: woocommerce
  * Requires PHP: 8.2
  * Requires at least: 6.4
  * Author: JESB DIGITAL
  * Text Domain: jesb-payment-gateway-for-infinitepay
- * Domain Path: /languages
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'JESB_IPG_VERSION', '1.1.5' );
+define( 'JESB_IPG_VERSION', '1.1.6' );
 define( 'JESB_IPG_PATH', plugin_dir_path( __FILE__ ) );
 define( 'JESB_IPG_URL', plugin_dir_url( __FILE__ ) );
 
