@@ -1,21 +1,68 @@
 name: Deploy to WordPress.org (after approval)
+
 on:
   workflow_dispatch:
     inputs:
       confirmed:
-        description: 'Type PUBLICAR to confirm WordPress.org SVN access and release approval'
+        description: 'Type PUBLICAR to confirm WordPress.org release'
         required: true
         type: string
+
 permissions:
   contents: read
+
+concurrency:
+  group: wordpress-org-production
+  cancel-in-progress: false
+
 jobs:
   release:
-    if: github.event.inputs.confirmed == 'PUBLICAR' && startsWith(github.ref, 'refs/tags/v')
+    if: ${{ github.event.inputs.confirmed == 'PUBLICAR' && startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     environment: wordpress-org
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: 10up/action-wordpress-plugin-deploy@stable
+      - name: Check out release tag
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Validate release tag and metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          php tests/check-metadata.php
+          VERSION="${GITHUB_REF_NAME#v}"
+          [[ "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Invalid release tag"; exit 1; }
+          grep -Fqx " * Version: ${VERSION}" jesb-payment-gateway-for-infinitepay.php
+          grep -Fqx "Stable tag: ${VERSION}" readme.txt
+
+      - name: PHP syntax and payment regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -name '*.php' -type f -print0 | xargs -0 -r -n1 php -l
+          php tests/payment-flow.php
+          php tests/plugin-check-regressions.php
+          grep -q 'GNU GENERAL PUBLIC LICENSE' LICENSE
+
+      - name: Verify no secrets are packaged
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -RniE 'BEGIN (RSA|OPENSSH|PRIVATE) KEY|sk_live_[[:alnum:]]+' --include='*.php' --include='*.txt' .; then
+            echo "::error::Potential secret found"
+            exit 1
+          fi
+
+      - name: Deploy approved release to WordPress.org
+        uses: 10up/action-wordpress-plugin-deploy@stable
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
