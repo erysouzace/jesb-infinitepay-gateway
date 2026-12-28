@@ -10,7 +10,7 @@ on:
         default: 'v1.1.6'
         type: string
       confirmed:
-        description: 'Digite TESTAR'
+        description: 'Digite TESTAR para confirmar'
         required: true
         type: string
 
@@ -23,21 +23,25 @@ concurrency:
 
 jobs:
   dry-run:
+    name: Validate WordPress.org release
     if: ${{ inputs.confirmed == 'TESTAR' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
-      - name: Validate requested tag
+      - name: Validate requested release tag
         shell: bash
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
+
           if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Invalid release tag"
+            echo "::error::Invalid release tag: $RELEASE_TAG"
             exit 1
           fi
+
+          echo "Validated tag: $RELEASE_TAG"
 
       - name: Check out release tag
         uses: actions/checkout@v4
@@ -57,26 +61,76 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
+
           VERSION="${RELEASE_TAG#v}"
+          PLUGIN="jesb-payment-gateway-for-infinitepay.php"
+
+          test -f "$PLUGIN"
+          test -f readme.txt
+          test -f LICENSE
 
           php tests/check-metadata.php
 
-          grep -Fqx "Stable tag: ${VERSION}" readme.txt
+          grep -Eq \
+            "^Stable tag:[[:space:]]*${VERSION}[[:space:]]*$" \
+            readme.txt || {
+              echo "::error::Readme version mismatch"
+              exit 1
+            }
 
-          grep -Eq "^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*${VERSION}[[:space:]]*$" \
-            jesb-payment-gateway-for-infinitepay.php
+          grep -Eq \
+            "^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*${VERSION}[[:space:]]*$" \
+            "$PLUGIN" || {
+              echo "::error::Plugin version mismatch"
+              exit 1
+            }
 
-      - name: Run PHP and payment tests
+          echo "Release metadata validated: $VERSION"
+
+      - name: Check PHP syntax
         shell: bash
         run: |
           set -euo pipefail
+
           find . -name '*.php' -type f -print0 |
             xargs -0 -r -n1 php -l
+
+          echo "PHP syntax validation passed"
+
+      - name: Run payment regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
 
           php tests/payment-flow.php
           php tests/plugin-check-regressions.php
 
+          echo "Payment regression tests passed"
+
+      - name: Validate license
+        shell: bash
+        run: |
+          set -euo pipefail
+
           grep -q 'GNU GENERAL PUBLIC LICENSE' LICENSE
+
+          echo "License validation passed"
+
+      - name: Scan for potential secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if grep -RniE \
+            'BEGIN (RSA|OPENSSH|PRIVATE) KEY|sk_live_[[:alnum:]]+' \
+            --include='*.php' \
+            --include='*.txt' \
+            .; then
+            echo "::error::Potential secret detected"
+            exit 1
+          fi
+
+          echo "Basic secret scan passed"
 
       - name: Inspect distribution archive
         shell: bash
@@ -84,13 +138,13 @@ jobs:
           set -euo pipefail
 
           git archive --format=tar HEAD |
-            tar -tf - > /tmp/package-files.txt
+            tar -tf - > "$RUNNER_TEMP/package-files.txt"
 
-          cat /tmp/package-files.txt
+          cat "$RUNNER_TEMP/package-files.txt"
 
           if grep -E \
             '(^|/)(\.github|\.wordpress-org|tests|node_modules|vendor)/|(^|/)\.env($|\.)' \
-            /tmp/package-files.txt; then
+            "$RUNNER_TEMP/package-files.txt"; then
             echo "::error::Forbidden distribution files"
             exit 1
           fi
@@ -99,16 +153,63 @@ jobs:
             jesb-payment-gateway-for-infinitepay.php \
             readme.txt \
             LICENSE; do
-            grep -Fxq "$file" /tmp/package-files.txt || {
-              echo "::error::Missing $file"
+
+            if ! grep -Fxq \
+              "$file" "$RUNNER_TEMP/package-files.txt"; then
+              echo "::error::Missing required file: $file"
               exit 1
-            }
+            fi
+
           done
 
-      - name: Simulate WordPress.org deployment
-        uses: 10up/action-wordpress-plugin-deploy@stable
-        with:
-          dry-run: true
+          echo "Distribution archive validated"
+
+      - name: Build WordPress.org package locally
+        shell: bash
         env:
-          SLUG: jesb-payment-gateway-for-infinitepay
-          VERSION: ${{ inputs.release_tag }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+
+          VERSION="${RELEASE_TAG#v}"
+          SLUG="jesb-payment-gateway-for-infinitepay"
+
+          PACKAGE_DIR="$RUNNER_TEMP/$SLUG"
+          PACKAGE_ZIP="$RUNNER_TEMP/${SLUG}-${VERSION}.zip"
+
+          mkdir -p "$PACKAGE_DIR"
+
+          git archive --format=tar HEAD |
+            tar -xf - -C "$PACKAGE_DIR"
+
+          test -f "$PACKAGE_DIR/$SLUG.php"
+          test -f "$PACKAGE_DIR/readme.txt"
+          test -f "$PACKAGE_DIR/LICENSE"
+
+          cd "$RUNNER_TEMP"
+
+          zip -qr "$PACKAGE_ZIP" "$SLUG"
+
+          unzip -t "$PACKAGE_ZIP"
+
+          echo "Package created successfully"
+          echo "Package: ${SLUG}-${VERSION}.zip"
+
+          {
+            echo "### WordPress.org Dry Run"
+            echo ""
+            echo "- Release: ${VERSION}"
+            echo "- Package: ${SLUG}-${VERSION}.zip"
+            echo "- PHP syntax: validated"
+            echo "- Payment tests: passed"
+            echo "- Distribution: validated"
+            echo "- SVN publication: NOT performed"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload validation package
+        uses: actions/upload-artifact@v4
+        with:
+          name: wordpress-org-dry-run-${{ inputs.release_tag }}
+          path: ${{ runner.temp }}/jesb-payment-gateway-for-infinitepay-*.zip
+          if-no-files-found: error
+          retention-days: 7
