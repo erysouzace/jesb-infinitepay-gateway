@@ -1,0 +1,114 @@
+
+name: WordPress.org - Dry Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tag existente para testar'
+        required: true
+        default: 'v1.1.6'
+        type: string
+      confirmed:
+        description: 'Digite TESTAR'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-org-dry-run
+  cancel-in-progress: false
+
+jobs:
+  dry-run:
+    if: ${{ inputs.confirmed == 'TESTAR' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Validate requested tag
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid release tag"
+            exit 1
+          fi
+
+      - name: Check out release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag }}
+          persist-credentials: false
+
+      - name: Configure PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Validate release metadata
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+
+          php tests/check-metadata.php
+
+          grep -Fqx "Stable tag: ${VERSION}" readme.txt
+
+          grep -Eq "^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*${VERSION}[[:space:]]*$" \
+            jesb-payment-gateway-for-infinitepay.php
+
+      - name: Run PHP and payment tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          find . -name '*.php' -type f -print0 |
+            xargs -0 -r -n1 php -l
+
+          php tests/payment-flow.php
+          php tests/plugin-check-regressions.php
+
+          grep -q 'GNU GENERAL PUBLIC LICENSE' LICENSE
+
+      - name: Inspect distribution archive
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git archive --format=tar HEAD |
+            tar -tf - > /tmp/package-files.txt
+
+          cat /tmp/package-files.txt
+
+          if grep -E \
+            '(^|/)(\.github|\.wordpress-org|tests|node_modules|vendor)/|(^|/)\.env($|\.)' \
+            /tmp/package-files.txt; then
+            echo "::error::Forbidden distribution files"
+            exit 1
+          fi
+
+          for file in \
+            jesb-payment-gateway-for-infinitepay.php \
+            readme.txt \
+            LICENSE; do
+            grep -Fxq "$file" /tmp/package-files.txt || {
+              echo "::error::Missing $file"
+              exit 1
+            }
+          done
+
+      - name: Simulate WordPress.org deployment
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          dry-run: true
+        env:
+          SLUG: jesb-payment-gateway-for-infinitepay
+          VERSION: ${{ inputs.release_tag }}
