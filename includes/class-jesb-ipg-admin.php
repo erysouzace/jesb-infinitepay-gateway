@@ -56,6 +56,7 @@ final class JESB_IPG_Admin {
         $cards = array(
             __( 'Pagamentos aprovados', 'jesb-payment-gateway-for-infinitepay' ) => (string) $paid,
             __( 'Pendentes', 'jesb-payment-gateway-for-infinitepay' ) => (string) $pending,
+            __( 'Ticket médio aprovado', 'jesb-payment-gateway-for-infinitepay' ) => wp_strip_all_tags( wc_price( $paid > 0 ? $gross / $paid : 0 ) ),
             __( 'Bruto aprovado', 'jesb-payment-gateway-for-infinitepay' ) => wp_strip_all_tags( wc_price( $gross ) ),
             __( 'Verificação necessária', 'jesb-payment-gateway-for-infinitepay' ) => (string) $needs_review,
         );
