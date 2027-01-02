@@ -60,6 +60,9 @@ No. It is independently maintained by JESB DIGITAL.
 
 == Changelog ==
 
+= 1.1.6 =
+* Updated WordPress 7.2 compatibility metadata and translation headers.
+
 = 1.1.5 =
 * Updated the plugin display name and directory slug to clarify its independent relationship with InfinitePay.
 * Aligned the plugin filename, text domain, readme header and packaging with the proposed slug.
