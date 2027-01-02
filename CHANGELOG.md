@@ -1,3 +1,7 @@
+## 1.1.6 — WordPress compatibility metadata
+
+- Updated WordPress 7.2 compatibility metadata and translation headers.
+
 ## 1.1.5 — WordPress.org naming and translations re-review
 
 - Renamed the public display name to JESB Payment Gateway for InfinitePay.
